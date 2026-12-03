@@ -26,8 +26,7 @@ client.on('interactionCreate', async interaction => {
       .setTitle('🛒 ARC RAIDERS - OFFICIAL STORE')
       .setDescription('**REAL STOCK - IMMEDIATE DELIVERY**\n\n🔫 Bobcat 22x Rifle - $15.00\n🔫 Tempest 22x SMG - $15.00\n🔫 Renegade 22x Rifle - $15.00\n🩹 Bandage 100x - $4.00\n\n**select and pay via PayPal**\n\npayment to: exp_hush@hotmail.com')
       .setColor(0x2B2D31)
-      .setImage('https://i.imgur.com/8Km9tLL.png');
-
+      .setImage('https://picfiles.alphacoders.com/490/thumb-1920-490458.png')
     const menu = new StringSelectMenuBuilder()
       .setCustomId('select_item')
       .setPlaceholder('🛒 Select the items')
