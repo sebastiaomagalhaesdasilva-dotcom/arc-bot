@@ -1,99 +1,95 @@
-const { Client, GatewayIntentBits, EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle, PermissionFlagsBits, ChannelType, SlashCommandBuilder, REST, Routes } = require('discord.js');
-
+const { Client, GatewayIntentBits, EmbedBuilder, ActionRowBuilder, StringSelectMenuBuilder, ButtonBuilder, ButtonStyle, PermissionFlagsBits, ChannelType, SlashCommandBuilder, REST, Routes } = require('discord.js');
 const client = new Client({ intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMessages] });
 
-// ESTOQUE - Você muda aqui quantos tem
+// ESTOQUE - edita aqui
 let estoque = {
-  "Bobcat 22x (Full Attach)": 12,
-  "Tempest 22x (Full Attach)": 8,
-  "Renegade 22x (Full Attach)": 5,
+  "Bobcat 22x Rifle": 12,
+  "Tempest 22x SMG": 8,
+  "Renegade 22x Rifle": 5,
   "Bandage 100x": 50
 };
-
-const ITENS = [
-  { nome: "Bobcat", preco: "$15", attach: "Muzzle Brake + Extended Mag + Holo", emoji: "🟢" },
-  { nome: "Tempest", preco: "$15", attach: "Suppressor + Grip + Laser", emoji: "🟢" },
-  { nome: "Renegade", preco: "$15", attach: "Compensator + Drum Mag + Scope 4x", emoji: "🔫" },
-  { nome: "Bandage 100x", preco: "$4", attach: "Pack 100 unidades", emoji: "🩹" }
-];
 
 client.once('ready', () => {
   console.log(`✅ Bot Online como ${client.user.tag}`);
   const commands = [
-    new SlashCommandBuilder().setName('painel-loja').setDescription('Posta o painel principal de vendas'),
-    new SlashCommandBuilder().setName('painel-items').setDescription('Posta o catálogo detalhado com Attach na sala de Items'),
-    new SlashCommandBuilder().setName('painel-ticket').setDescription('Posta o botão de atendimento na sala de Ticket'),
-    new SlashCommandBuilder().setName('estoque').setDescription('Mostra o estoque ao vivo na sala de Estoque'),
-    new SlashCommandBuilder().setName('add-estoque').setDescription('Adiciona estoque').addStringOption(o=>o.setName('item').setDescription('Nome do item').setRequired(true)).addIntegerOption(o=>o.setName('qtd').setDescription('Quantidade').setRequired(true)),
+    new SlashCommandBuilder().setName('painel-loja').setDescription('Posta o painel oficial da loja'),
+    new SlashCommandBuilder().setName('estoque').setDescription('Posta estoque ao vivo'),
   ].map(c=>c.toJSON());
-
   const rest = new REST({ version: '10' }).setToken(process.env.DISCORD_TOKEN);
   rest.put(Routes.applicationCommands(client.user.id), { body: commands });
 });
 
 client.on('interactionCreate', async interaction => {
-  if (interaction.isChatInputCommand()) {
-    // PAINEL LOJA - principal
-    if (interaction.commandName === 'painel-loja') {
-      const embed = new EmbedBuilder().setTitle('🔥 ARC RAIDERS STORE - OFICIAL').setDescription('Bem-vindo à melhor loja!\nEscolha seu item abaixo e abra um ticket.').setColor(0x00FF00);
-      const row = new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId('ver_items').setLabel('Ver Itens').setStyle(ButtonStyle.Primary).setEmoji('💰'), new ButtonBuilder().setCustomId('create_ticket').setLabel('Comprar - Falar com Vendedor').setStyle(ButtonStyle.Success).setEmoji('🎫'));
-      await interaction.reply({ content: 'Painel postado!', ephemeral: true });
-      await interaction.channel.send({ embeds: [embed], components: [row] });
-    }
+  // COMANDO PAINEL-LOJA - IGUAL DA SUA FOTO + NOVO
+  if (interaction.isChatInputCommand() && interaction.commandName === 'painel-loja') {
+    const embed = new EmbedBuilder()
+      .setTitle('🛒 ARC RAIDERS - OFFICIAL STORE')
+      .setDescription('**REAL STOCK - IMMEDIATE DELIVERY**\n\n🔫 Bobcat 22x Rifle - $15.00\n🔫 Tempest 22x SMG - $15.00\n🔫 Renegade 22x Rifle - $15.00\n🩹 Bandage 100x - $4.00\n\n**select and pay via PayPal**\n\npayment to: exp_hush@hotmail.com')
+      .setColor(0x2B2D31)
+      .setImage('https://i.imgur.com/8Km9tLL.png');
 
-    // PAINEL ITEMS - Catálogo detalhado
-    if (interaction.commandName === 'painel-items') {
-      const embed = new EmbedBuilder()
-        .setTitle('💰 CATÁLOGO - ITENS COM ATTACH E PREÇO')
-        .setColor(0xFFD700)
-        .setDescription(ITENS.map(i => `**${i.emoji} ${i.nome} - ${i.preco}**\n\`Attach:\` ${i.attach}\n`).join('\n'))
-        .setFooter({ text: 'Nenhum pode escrever aqui - Apenas visualização | PayPal' });
-      await interaction.reply({ content: 'Catálogo postado!', ephemeral: true });
-      await interaction.channel.send({ embeds: [embed] });
-    }
+    const menu = new StringSelectMenuBuilder()
+      .setCustomId('select_item')
+      .setPlaceholder('🛒 Select the items')
+      .addOptions(
+        { label: 'Bobcat 22x Rifle - $15', value: 'Bobcat 22x Rifle', emoji: '🔫' },
+        { label: 'Tempest 22x SMG - $15', value: 'Tempest 22x SMG', emoji: '🔫' },
+        { label: 'Renegade 22x Rifle - $15', value: 'Renegade 22x Rifle', emoji: '🔫' },
+        { label: 'Bandage 100x - $4', value: 'Bandage 100x', emoji: '🩹' },
+      );
 
-    // PAINEL TICKET
-    if (interaction.commandName === 'painel-ticket') {
-      const embed = new EmbedBuilder().setTitle('🎫 PRECISA DE AJUDA? ABRA UM TICKET').setDescription('Clique no botão abaixo para criar um chat privado com nossos vendedores.\n\nAtendimento rápido 24h!').setColor(0x5865F2);
-      const row = new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId('create_ticket').setLabel('🎫 Abrir Ticket de Compra').setStyle(ButtonStyle.Success));
-      await interaction.reply({ content: 'Painel de ticket postado!', ephemeral: true });
-      await interaction.channel.send({ embeds: [embed], components: [row] });
-    }
+    const row1 = new ActionRowBuilder().addComponents(menu);
+    const row2 = new ActionRowBuilder().addComponents(
+      new ButtonBuilder().setCustomId('ver_estoque').setLabel('📦 Ver Itens Disponíveis').setStyle(ButtonStyle.Primary),
+      new ButtonBuilder().setCustomId('abrir_ticket_geral').setLabel('🎫 Abrir Ticket').setStyle(ButtonStyle.Success)
+    );
 
-    // ESTOQUE
-    if (interaction.commandName === 'estoque') {
-      let desc = Object.entries(estoque).map(([item, qtd]) => `${qtd > 0 ? '🟢' : '🔴'} **${item}**: ${qtd > 0 ? qtd + ' unidades' : 'ESGOTADO'}`).join('\n');
-      const embed = new EmbedBuilder().setTitle('📦 ESTOQUE AO VIVO').setDescription(desc).setColor(0x00FF00).setTimestamp();
-      await interaction.reply({ content: 'Estoque postado!', ephemeral: true });
-      await interaction.channel.send({ embeds: [embed] });
-    }
-
-    if (interaction.commandName === 'add-estoque') {
-      const item = interaction.options.getString('item');
-      const qtd = interaction.options.getInteger('qtd');
-      estoque[item] = (estoque[item] || 0) + qtd;
-      await interaction.reply({ content: `✅ Adicionado ${qtd}x em ${item}. Total: ${estoque[item]}`, ephemeral: true });
-    }
+    await interaction.reply({ content: 'Painel postado!', ephemeral: true });
+    await interaction.channel.send({ embeds: [embed], components: [row1, row2] });
   }
 
-  // BOTÃO - CRIAR TICKET
+  if (interaction.isChatInputCommand() && interaction.commandName === 'estoque') {
+     let desc = Object.entries(estoque).map(([item, qtd]) => `${qtd > 0 ? '🟢' : '🔴'} **${item}**: ${qtd > 0 ? qtd + ' em estoque' : 'ESGOTADO'}`).join('\n');
+     const embed = new EmbedBuilder().setTitle('📦 ESTOQUE AO VIVO').setDescription(desc).setColor(0x00FF00).setTimestamp();
+     await interaction.channel.send({ embeds: [embed] });
+     await interaction.reply({ content: 'Estoque postado!', ephemeral: true });
+  }
+
+  // QUANDO SELECIONA ITEM NO MENU -> CRIA TICKET
+  if (interaction.isStringSelectMenu() && interaction.customId === 'select_item') {
+    const item = interaction.values[0];
+    const qtd = estoque[item] || 0;
+    if(qtd <= 0) return interaction.reply({ content: `❌ ${item} está ESGOTADO!`, ephemeral: true });
+    
+    const channel = await interaction.guild.channels.create({
+      name: `ticket-${interaction.user.username}`,
+      type: ChannelType.GuildText,
+      permissionOverwrites: [
+        { id: interaction.guild.id, deny: [PermissionFlagsBits.ViewChannel] },
+        { id: interaction.user.id, allow: [PermissionFlagsBits.ViewChannel, PermissionFlagsBits.SendMessages] },
+      ]
+    });
+    await interaction.reply({ content: `✅ Ticket criado: ${channel} - Você selecionou **${item}**`, ephemeral: true });
+    await channel.send({ content: `<@${interaction.user.id}> Você selecionou **${item}** (${qtd} disponíveis).\nPague via PayPal: **exp_hush@hotmail.com**\nUm vendedor já vem te atender!` });
+  }
+
+  // BOTÕES
   if (interaction.isButton()) {
-    if (interaction.customId === 'create_ticket') {
+    if (interaction.customId === 'ver_estoque') {
+      let desc = Object.entries(estoque).map(([item, qtd]) => `${qtd > 0 ? '🟢' : '🔴'} **${item}**: ${qtd > 0 ? qtd : 'ESGOTADO'}`).join('\n');
+      await interaction.reply({ embeds: [new EmbedBuilder().setTitle('📦 Itens Disponíveis Agora').setDescription(desc).setColor(0x5865F2)], ephemeral: true });
+    }
+    if (interaction.customId === 'abrir_ticket_geral') {
       const channel = await interaction.guild.channels.create({
         name: `ticket-${interaction.user.username}`,
         type: ChannelType.GuildText,
         permissionOverwrites: [
           { id: interaction.guild.id, deny: [PermissionFlagsBits.ViewChannel] },
           { id: interaction.user.id, allow: [PermissionFlagsBits.ViewChannel, PermissionFlagsBits.SendMessages] },
-          { id: client.user.id, allow: [PermissionFlagsBits.ViewChannel, PermissionFlagsBits.SendMessages] }
         ]
       });
       await interaction.reply({ content: `✅ Ticket criado: ${channel}`, ephemeral: true });
-      const embed = new EmbedBuilder().setTitle(`Olá ${interaction.user.username}!`).setDescription('Fale o que você quer comprar.\nUm vendedor vai te atender já já.\n\n**Itens:** Bobcat, Tempest, Renegade, Bandage').setColor(0x00FF00);
-      await channel.send({ content: `<@${interaction.user.id}>`, embeds: [embed] });
-    }
-    if (interaction.customId === 'ver_items') {
-      await interaction.reply({ content: 'Vá no canal 💰・items-preços para ver todos os preços com attach!', ephemeral: true });
+      await channel.send(`<@${interaction.user.id}> Olá! O que você quer comprar?`);
     }
   }
 });
