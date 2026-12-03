@@ -3,10 +3,10 @@ const client = new Client({ intents: [GatewayIntentBits.Guilds, GatewayIntentBit
 
 // ESTOQUE - edita aqui
 let estoque = {
-  "Bobcat 22x Rifle": 12,
-  "Tempest 22x SMG": 8,
-  "Renegade 22x Rifle": 5,
-  "Bandage 100x": 50
+  "Bobcat 22x Rifle": 20,
+  "Tempest 22x SMG": 22,
+  "Renegade 22x Rifle": 25,
+  "Bandage 100x": 100
 };
 
 client.once('ready', () => {
