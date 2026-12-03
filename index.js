@@ -6,7 +6,7 @@ let estoque = {
   "Tempest 22x SMG": 22,
   "Renegade 22x Rifle": 20,
   "lLToro Amplified 22x Shotgun": 10,
-  "Bettina  Amplified 22x Rifle": 10
+  "Bettina Amplified 22x Rifle": 10
   "Dolabra 22x Shotgun": 10
   "Canto Amplified 22x SMG": 10
   "Bandage 100x": 50
