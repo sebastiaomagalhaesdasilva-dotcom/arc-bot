@@ -1,73 +1,101 @@
-require('dotenv').config();
-const { Client, GatewayIntentBits, SlashCommandBuilder, EmbedBuilder, ActionRowBuilder, StringSelectMenuBuilder, ButtonBuilder, ButtonStyle, REST, Routes } = require('discord.js');
+const { Client, GatewayIntentBits, EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle, PermissionFlagsBits, ChannelType, SlashCommandBuilder, REST, Routes } = require('discord.js');
 
-const client = new Client({ intents: [GatewayIntentBits.Guilds] });
+const client = new Client({ intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMessages] });
 
-const produtos = {
-  bobcat: { label: 'Bobcat 22x Rifle', price: 15.00, emoji: '🔫' },
-  tempest: { label: 'Tempest 22x SMG', price: 15.00, emoji: '💨' },
-  renegade: { label: 'Renegade 22x Rifle', price: 15.00, emoji: '🎯' },
-  bandage: { label: 'Bandage 100x', price: 4.00, emoji: '🩹' },
+// ESTOQUE - Você muda aqui quantos tem
+let estoque = {
+  "Bobcat 22x (Full Attach)": 12,
+  "Tempest 22x (Full Attach)": 8,
+  "Renegade 22x (Full Attach)": 5,
+  "Bandage 100x": 50
 };
 
-const carrinhos = new Map();
+const ITENS = [
+  { nome: "Bobcat", preco: "$15", attach: "Muzzle Brake + Extended Mag + Holo", emoji: "🟢" },
+  { nome: "Tempest", preco: "$15", attach: "Suppressor + Grip + Laser", emoji: "🟢" },
+  { nome: "Renegade", preco: "$15", attach: "Compensator + Drum Mag + Scope 4x", emoji: "🔫" },
+  { nome: "Bandage 100x", preco: "$4", attach: "Pack 100 unidades", emoji: "🩹" }
+];
 
-client.once('ready', () => console.log(`✅ BOT ONLINE: ${client.user.tag} - PREÇOS $15 / $4`));
+client.once('ready', () => {
+  console.log(`✅ Bot Online como ${client.user.tag}`);
+  const commands = [
+    new SlashCommandBuilder().setName('painel-loja').setDescription('Posta o painel principal de vendas'),
+    new SlashCommandBuilder().setName('painel-items').setDescription('Posta o catálogo detalhado com Attach na sala de Items'),
+    new SlashCommandBuilder().setName('painel-ticket').setDescription('Posta o botão de atendimento na sala de Ticket'),
+    new SlashCommandBuilder().setName('estoque').setDescription('Mostra o estoque ao vivo na sala de Estoque'),
+    new SlashCommandBuilder().setName('add-estoque').setDescription('Adiciona estoque').addStringOption(o=>o.setName('item').setDescription('Nome do item').setRequired(true)).addIntegerOption(o=>o.setName('qtd').setDescription('Quantidade').setRequired(true)),
+  ].map(c=>c.toJSON());
 
-client.on('interactionCreate', async i => {
-  if (i.isChatInputCommand() && i.commandName === 'painel-loja') {
-    const embed = new EmbedBuilder()
-      .setTitle('🛒 ARC RAIDERS - OFFICIAL STORE')
-      .setDescription('**REAL STOCK - IMMEDIATE DELIVERY**\n\n🔫 **Bobcat 22x Rifle** - $15.00\n💨 **Tempest 22x SMG** - $15.00\n🎯 **Renegade 22x Rifle** - $15.00\n🩹 **Bandage 100x** - $4.00\n\n**select and pay via PayPal!**')
-      .setColor(0x00FF00)
-      .setImage('https://cdn.cloudflare.steamstatic.com/steam/apps/1808500/header.jpg')
-      .setFooter({ text: `payment to: ${process.env.PAYPAL_EMAIL}` });
-
-    const menu = new StringSelectMenuBuilder()
-      .setCustomId('select_itens')
-      .setPlaceholder('🛒 Select the items')
-      .setMinValues(1).setMaxValues(4)
-      .addOptions(Object.entries(produtos).map(([id, p]) => ({ label: p.label, value: id, description: `$${p.price.toFixed(2)}`, emoji: p.emoji })));
-
-    await i.reply({ embeds: [embed], components: [new ActionRowBuilder().addComponents(menu)] });
-  }
-
-  if (i.isStringSelectMenu() && i.customId === 'select_itens') {
-    carrinhos.set(i.user.id, i.values);
-    const total = i.values.reduce((acc, id) => acc + produtos[id].price, 0);
-    const lista = i.values.map(id => `${produtos[id].emoji} ${produtos[id].label}`).join('\n');
-
-    const embed = new EmbedBuilder()
-      .setTitle('🛒 Seu Carrinho')
-      .setDescription(`${lista}\n\n**Total: $${total.toFixed(2)} USD**`)
-      .setColor(0x0099FF);
-
-    const btn = new ButtonBuilder().setCustomId('pagar').setLabel(`Pagar $${total.toFixed(2)} com PayPal`).setStyle(ButtonStyle.Success).setEmoji('💳');
-    await i.reply({ embeds: [embed], components: [new ActionRowBuilder().addComponents(btn)], ephemeral: true });
-  }
-
-  if (i.isButton() && i.customId === 'pagar') {
-    const itens = carrinhos.get(i.user.id);
-    if (!itens) return i.reply({ content: 'Carrinho vazio!', ephemeral: true });
-    const total = itens.reduce((acc, id) => acc + produtos[id].price, 0).toFixed(2);
-    
-    const paypalLink = `https://www.paypal.com/cgi-bin/webscr?cmd=_xclick&business=${process.env.PAYPAL_EMAIL}&amount=${total}&currency_code=USD&item_name=ARC_Raiders_${itens.join('_')}`;
-
-    const btnLink = new ButtonBuilder().setLabel(`PAGAR $${total} NO PAYPAL`).setStyle(ButtonStyle.Link).setURL(paypalLink);
-    const btnComprovante = new ButtonBuilder().setCustomId('comprovante').setLabel('Já paguei - Enviar comprovante').setStyle(ButtonStyle.Secondary).setEmoji('📸');
-
-    await i.reply({ content: `✅ **Total: $${total}**\n1. Clique abaixo para pagar\n2. Depois clique em "Já paguei"`, components: [new ActionRowBuilder().addComponents(btnLink), new ActionRowBuilder().addComponents(btnComprovante)], ephemeral: true });
-  }
-
-  if (i.isButton() && i.customId === 'comprovante') {
-    await i.reply({ content: `📸 Mande o print do comprovante aqui no chat e marque <@&ADMIN> para entrega!\n\nSeu pedido: **${carrinhos.get(i.user.id)?.join(', ')}**\nE-mail PayPal: **${process.env.PAYPAL_EMAIL}**`, ephemeral: true });
-  }
+  const rest = new REST({ version: '10' }).setToken(process.env.DISCORD_TOKEN);
+  rest.put(Routes.applicationCommands(client.user.id), { body: commands });
 });
 
-(async () => {
-  const rest = new REST({ version: '10' }).setToken(process.env.DISCORD_TOKEN);
-  const commands = [new SlashCommandBuilder().setName('painel-loja').setDescription('Posta painel com PayPal').toJSON()];
-  await rest.put(Routes.applicationGuildCommands(process.env.CLIENT_ID, process.env.GUILD_ID), { body: commands });
-})();
+client.on('interactionCreate', async interaction => {
+  if (interaction.isChatInputCommand()) {
+    // PAINEL LOJA - principal
+    if (interaction.commandName === 'painel-loja') {
+      const embed = new EmbedBuilder().setTitle('🔥 ARC RAIDERS STORE - OFICIAL').setDescription('Bem-vindo à melhor loja!\nEscolha seu item abaixo e abra um ticket.').setColor(0x00FF00);
+      const row = new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId('ver_items').setLabel('Ver Itens').setStyle(ButtonStyle.Primary).setEmoji('💰'), new ButtonBuilder().setCustomId('create_ticket').setLabel('Comprar - Falar com Vendedor').setStyle(ButtonStyle.Success).setEmoji('🎫'));
+      await interaction.reply({ content: 'Painel postado!', ephemeral: true });
+      await interaction.channel.send({ embeds: [embed], components: [row] });
+    }
+
+    // PAINEL ITEMS - Catálogo detalhado
+    if (interaction.commandName === 'painel-items') {
+      const embed = new EmbedBuilder()
+        .setTitle('💰 CATÁLOGO - ITENS COM ATTACH E PREÇO')
+        .setColor(0xFFD700)
+        .setDescription(ITENS.map(i => `**${i.emoji} ${i.nome} - ${i.preco}**\n\`Attach:\` ${i.attach}\n`).join('\n'))
+        .setFooter({ text: 'Nenhum pode escrever aqui - Apenas visualização | PayPal' });
+      await interaction.reply({ content: 'Catálogo postado!', ephemeral: true });
+      await interaction.channel.send({ embeds: [embed] });
+    }
+
+    // PAINEL TICKET
+    if (interaction.commandName === 'painel-ticket') {
+      const embed = new EmbedBuilder().setTitle('🎫 PRECISA DE AJUDA? ABRA UM TICKET').setDescription('Clique no botão abaixo para criar um chat privado com nossos vendedores.\n\nAtendimento rápido 24h!').setColor(0x5865F2);
+      const row = new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId('create_ticket').setLabel('🎫 Abrir Ticket de Compra').setStyle(ButtonStyle.Success));
+      await interaction.reply({ content: 'Painel de ticket postado!', ephemeral: true });
+      await interaction.channel.send({ embeds: [embed], components: [row] });
+    }
+
+    // ESTOQUE
+    if (interaction.commandName === 'estoque') {
+      let desc = Object.entries(estoque).map(([item, qtd]) => `${qtd > 0 ? '🟢' : '🔴'} **${item}**: ${qtd > 0 ? qtd + ' unidades' : 'ESGOTADO'}`).join('\n');
+      const embed = new EmbedBuilder().setTitle('📦 ESTOQUE AO VIVO').setDescription(desc).setColor(0x00FF00).setTimestamp();
+      await interaction.reply({ content: 'Estoque postado!', ephemeral: true });
+      await interaction.channel.send({ embeds: [embed] });
+    }
+
+    if (interaction.commandName === 'add-estoque') {
+      const item = interaction.options.getString('item');
+      const qtd = interaction.options.getInteger('qtd');
+      estoque[item] = (estoque[item] || 0) + qtd;
+      await interaction.reply({ content: `✅ Adicionado ${qtd}x em ${item}. Total: ${estoque[item]}`, ephemeral: true });
+    }
+  }
+
+  // BOTÃO - CRIAR TICKET
+  if (interaction.isButton()) {
+    if (interaction.customId === 'create_ticket') {
+      const channel = await interaction.guild.channels.create({
+        name: `ticket-${interaction.user.username}`,
+        type: ChannelType.GuildText,
+        permissionOverwrites: [
+          { id: interaction.guild.id, deny: [PermissionFlagsBits.ViewChannel] },
+          { id: interaction.user.id, allow: [PermissionFlagsBits.ViewChannel, PermissionFlagsBits.SendMessages] },
+          { id: client.user.id, allow: [PermissionFlagsBits.ViewChannel, PermissionFlagsBits.SendMessages] }
+        ]
+      });
+      await interaction.reply({ content: `✅ Ticket criado: ${channel}`, ephemeral: true });
+      const embed = new EmbedBuilder().setTitle(`Olá ${interaction.user.username}!`).setDescription('Fale o que você quer comprar.\nUm vendedor vai te atender já já.\n\n**Itens:** Bobcat, Tempest, Renegade, Bandage').setColor(0x00FF00);
+      await channel.send({ content: `<@${interaction.user.id}>`, embeds: [embed] });
+    }
+    if (interaction.customId === 'ver_items') {
+      await interaction.reply({ content: 'Vá no canal 💰・items-preços para ver todos os preços com attach!', ephemeral: true });
+    }
+  }
+});
 
 client.login(process.env.DISCORD_TOKEN);
