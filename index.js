@@ -62,7 +62,7 @@ client.on('interactionCreate', async interaction => {
         .setPlaceholder('📦 Escolha o item que quer comprar')
         .addOptions(
           { label: 'Bobcat 22x Rifle', value: 'Bobcat 22x Rifle', description: '$0,85unit ou R$3 - 10 em estoque', emoji: '🔫' },
-          { label: 'Tempest 22x SMG', value: 'Tempest 22x SMG', description: '$0,85unit - ou R$3 20 em estoque', emoji: '🔫' },
+          { label: 'Tempest 22x SMG', value: 'Tempest 22x SMG', description: '$0,85unit ou R$3 - 20 em estoque', emoji: '🔫' },
           { label: 'Renegade 22x Rifle', value: 'Renegade 22x Rifle', description: '$0,85unit ou R$1,50 - 20 em estoque', emoji: '🔫' },
           { label: 'Bandage 100x', value: 'Bandage 100x', description: '$0,70 - 50 em estoque', emoji: '🩹' },
         );
