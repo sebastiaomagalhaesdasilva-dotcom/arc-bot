@@ -2,9 +2,9 @@ const { Client, GatewayIntentBits, EmbedBuilder, ActionRowBuilder, StringSelectM
 const client = new Client({ intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMessages] });
 
 let estoque = {
-  "Bobcat 22x Rifle": 12,
-  "Tempest 22x SMG": 8,
-  "Renegade 22x Rifle": 5,
+  "Bobcat 22x Rifle": 10,
+  "Tempest 22x SMG": 22,
+  "Renegade 22x Rifle": 20,
   "Bandage 100x": 50
 };
 
