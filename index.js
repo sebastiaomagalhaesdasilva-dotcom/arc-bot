@@ -65,6 +65,7 @@ client.on('interactionCreate', async interaction => {
           { label: 'Tempest 22x SMG', value: 'Tempest 22x SMG', description: '$0,85unit ou R$3 - 20 em estoque', emoji: '🔫' },
           { label: 'Renegade 22x Rifle', value: 'Renegade 22x Rifle', description: '$0,85unit ou R$1,50 - 20 em estoque', emoji: '🔫' },
           { label: 'Bandage 100x', value: 'Bandage 100x', description: '$0,70 - 50 em estoque', emoji: '🩹' },
+          { label: 'Corner  10x Rifle', value: 'Corner 10x' , description: '$0,85unit ou R$3 - 10 em estoque', emoji: '🔫' },
         );
 
       const row1 = new ActionRowBuilder().addComponents(menu);
