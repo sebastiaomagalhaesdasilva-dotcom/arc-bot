@@ -2,10 +2,9 @@ const { Client, GatewayIntentBits, EmbedBuilder, ActionRowBuilder, StringSelectM
 const client = new Client({ intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMessages] });
 
 let estoque = {
-  "Canto 22x SMG": 10,
-  "Bobcat 22x Rifle": 10,
-  "Tempest 22x SMG": 24,
-  "Renegade 22x Rifle": 20,
+  "Bobcat 22x Rifle": 12,
+  "Tempest 22x SMG": 8,
+  "Renegade 22x Rifle": 5,
   "Bandage 100x": 50
 };
 
@@ -27,7 +26,7 @@ client.on('interactionCreate', async interaction => {
       await interaction.deferReply({ ephemeral: true });
       const embed = new EmbedBuilder()
         .setTitle('🛒 ARC RAIDERS - OFFICIAL STORE')
-        .setDescription('**REAL STOCK - IMMEDIATE DELIVERY**\n\n🔫 Bobcat 22x Rifle - $15.00\n🔫 Tempest 22x SMG - $15.00\n🔫 Renegade 22x Rifle - $15.00\n🩹 Bandage 100x - $4.00\n\n**select and pay via PayPal**\n\npayment to: exp_hush@hotmail.com')
+        .setDescription('**REAL STOCK - IMMEDIATE DELIVERY**\n\n🔫Canto 22x SMG - $15.00\n🔫 Bobcat 22x Rifle - $15.00\n🔫 Tempest 22x SMG - $15.00\n🔫 Renegade 22x Rifle - $15.00\n🩹 Bandage 100x - $4.00\n\n**select and pay via PayPal**\n\npayment to: exp_hush@hotmail.com')
         .setColor(0x2B2D31)
         .setImage('https://picfiles.alphacoders.com/490/thumb-1920-490458.png');
 
@@ -35,9 +34,9 @@ client.on('interactionCreate', async interaction => {
         .setCustomId('select_item_loja')
         .setPlaceholder('🛒 Select the items')
         .addOptions(
-          { label: 'Bobcat 22x Rifle - $15', value: 'Bobcat 22x Rifle', emoji: '🔫' },
-          { label: 'Tempest 22x SMG - $15', value: 'Tempest 22x SMG', emoji: '🔫' },
-          { label: 'Renegade 22x Rifle - $15', value: 'Renegade 22x Rifle', emoji: '🔫' },
+          { label: 'Bobcat 22x Rifle - $15pac ou $0,85unit', value: 'Bobcat 22x Rifle', emoji: '🔫' },
+          { label: 'Tempest 22x SMG - $15pac ou 0,85unit', value: 'Tempest 22x SMG', emoji: '🔫' },
+          { label: 'Renegade 22x Rifle - $15pac ou 0,85unit', value: 'Renegade 22x Rifle', emoji: '🔫' },
           { label: 'Bandage 100x - $4', value: 'Bandage 100x', emoji: '🩹' },
         );
 
@@ -62,9 +61,9 @@ client.on('interactionCreate', async interaction => {
         .setCustomId('select_item_precos')
         .setPlaceholder('📦 Escolha o item que quer comprar')
         .addOptions(
-          { label: 'Bobcat 22x Rifle', value: 'Bobcat 22x Rifle', description: '$15 - 12 em estoque', emoji: '🔫' },
-          { label: 'Tempest 22x SMG', value: 'Tempest 22x SMG', description: '$15 - 8 em estoque', emoji: '🔫' },
-          { label: 'Renegade 22x Rifle', value: 'Renegade 22x Rifle', description: '$15 - 5 em estoque', emoji: '🔫' },
+          { label: 'Bobcat 22x Rifle', value: 'Bobcat 22x Rifle', description: '$15 - 10 em estoque', emoji: '🔫' },
+          { label: 'Tempest 22x SMG', value: 'Tempest 22x SMG', description: '$15 - 25 em estoque', emoji: '🔫' },
+          { label: 'Renegade 22x Rifle', value: 'Renegade 22x Rifle', description: '$15 - 20 em estoque', emoji: '🔫' },
           { label: 'Bandage 100x', value: 'Bandage 100x', description: '$4 - 50 em estoque', emoji: '🩹' },
         );
 
