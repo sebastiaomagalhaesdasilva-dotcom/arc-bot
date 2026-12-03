@@ -1,0 +1,6 @@
+TYPE=bot
+MAIN=index.js
+NAME=arc-store
+RAM=100
+VERSION=latest
+AUTORESTART=true
