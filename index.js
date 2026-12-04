@@ -77,17 +77,17 @@ client.on('interactionCreate', async interaction => {
       await interaction.deferReply({ ephemeral: true });
       const embed1 = new EmbedBuilder()
         .setTitle('🔧 TROCA POR MOLAS - 53 BPs DISPONÍVEIS')
-        .setDescription('@everyone \n\n📦 **CADA BP = 400 MOLAS**\n📦 **EACH BP = 400 SPRINGS**\n\n✅ BP Armas , Equipamentos, Mods, Materiais\n✅ +50 BPs no estoque REAL (fotos abaixo)\n\n👉 Traga suas molas e escolha seu BP!')
+        .setDescription('@everyone \n\n📦 **CADA BP = 200 MOLAS**\n📦 **EACH BP = 200 SPRINGS**\n\n✅ BP Armas , Equipamentos, Mods, Materiais\n✅ +50 BPs no estoque REAL (fotos abaixo)\n\n👉 Traga suas molas e escolha seu BP!')
         .setColor(0xA855F7)
         .setImage('https://picfiles.alphacoders.com/490/thumb-1920-490458.png');
 
       const embed2 = new EmbedBuilder()
         .setTitle('📋 LISTA COMPLETA - 53 BPs')
-        .setDescription('**🔫 ARMAS (14)**\nBobcat, Tempest, Renegade, Anvil, Venator, Rattler...\n\n**🔧 GEAR (12)**\nShield, Revive, Adrenaline, Smoke, Bandage, Tool Kit...\n\n**📦 MATERIAIS (15)**\nGun Parts, Mechanical, Chemical, Battery, Fuel Cell...\n\n**💊 MODS (12)**\nSuppressor, Mag, Scope, Stock, Grip...\n\n**TOTAL = 53 BPs**')
+        .setDescription('**🔫 ARMAS (14)**\nBobcat, Tempest, Renegade, Anvil, Venator,...\n\n**🔧 GEAR (12)**\nShield, Revive, Adrenaline, Smoke, Bandage, Tool Kit...\n\n**📦 MATERIAIS (15)**\nGun Parts, Mechanical, Chemical, Battery, Fuel Cell...\n\n**💊 MODS (12)**\nSuppressor, Mag, Scope, Stock, Grip...\n\n**TOTAL = 53 BPs**')
         .setColor(0x2B2D31);
 
       const row = new ActionRowBuilder().addComponents(
-        new ButtonBuilder().setCustomId('abrir_ticket_molas').setLabel('🔧 Trocar por Molas - 400 cada').setStyle(ButtonStyle.Success),
+        new ButtonBuilder().setCustomId('abrir_ticket_molas').setLabel('🔧 Trocar por Molas - 200 cada').setStyle(ButtonStyle.Success),
         new ButtonBuilder().setCustomId('ver_bps').setLabel('📋 Ver Lista').setStyle(ButtonStyle.Secondary)
       );
 
@@ -110,13 +110,13 @@ client.on('interactionCreate', async interaction => {
         ]
       });
       await interaction.editReply({ content: `✅ Ticket criado: ${channel}` });
-      await channel.send(`<@${interaction.user.id}> Você selecionou **${item}**\n💰 PayPal: **exp_hush@hotmail.com**\nOu se for troca: **400 molas** por BP\nVendedor já vem te atender!`);
+      await channel.send(`<@${interaction.user.id}> Você selecionou **${item}**\n💰 PayPal: **exp_hush@hotmail.com**\nOu se for troca: **200 molas** por BP\nVendedor já vem te atender!`);
     }
 
     if (interaction.isButton()) {
       if (interaction.customId === 'ver_estoque' || interaction.customId === 'ver_bps') {
         let desc = Object.entries(estoque).map(([i,q])=>`${q>0?'🟢':'🔴'} **${i}**: ${q}`).join('\n');
-        await interaction.reply({ embeds: [new EmbedBuilder().setTitle('📦 Itens Disponíveis').setDescription(desc + '\n\n**MOLAS: 53 BPs = 400 molas cada**').setColor(0x5865F2)], ephemeral: true });
+        await interaction.reply({ embeds: [new EmbedBuilder().setTitle('📦 Itens Disponíveis').setDescription(desc + '\n\n**MOLAS: 53 BPs = 200 molas cada**').setColor(0x5865F2)], ephemeral: true });
       }
       if (interaction.customId === 'abrir_ticket_geral' || interaction.customId === 'comprar_vendedor' || interaction.customId === 'abrir_ticket_molas') {
         await interaction.deferReply({ ephemeral: true });
