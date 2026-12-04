@@ -130,7 +130,7 @@ client.on('interactionCreate', async interaction => {
           ]
         });
         await interaction.editReply({ content: `✅ Ticket criado: ${channel}` });
-        await channel.send(isMolas ? `<@${interaction.user.id}> 🔧 Troca por molas! Cada BP = 400 MOLAS - Tenho 53 BPs, qual quer?` : `<@${interaction.user.id}> Olá! O que quer comprar?`);
+        await channel.send(isMolas ? `<@${interaction.user.id}> 🔧 Troca por molas! Cada BP = 200 MOLAS ou dependendo da BP o valor será alterado - Tenho 53 BPs, qual quer?` : `<@${interaction.user.id}> Olá! O que quer comprar?`);
       }
     }
   } catch (e) { console.error(e); }
