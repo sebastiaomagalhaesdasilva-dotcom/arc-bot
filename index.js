@@ -87,7 +87,7 @@ client.on('interactionCreate', async interaction => {
 
       await interaction.channel.send({ embeds: [embed1] });
       await interaction.channel.send({ embeds: [embed2] });
-      await interaction.channel.send({ content: '📸 **Depois desse embed, poste manualmente suas 3 fotos do estoque!**\nDepois clique no botão abaixo:', components: [row] });
+      await interaction.channel.send({ content: '📸 **molas Image 2026-12-04 at 08.48.37**\nDepois clique no botão abaixo:', components: [row] });
       await interaction.editReply({ content: '✅ painel-molas postado! Agora envia suas 3 fotos no canal.' });
     }
 
