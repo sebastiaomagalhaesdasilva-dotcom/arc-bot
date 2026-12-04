@@ -1,5 +1,3 @@
-const { Client, GatewayIntentBits, EmbedBuilder, ActionRowBuilder, StringSelectMenuBuilder, ButtonBuilder, ButtonStyle, PermissionFlagsBits, ChannelType, SlashCommandBuilder, REST, Routes, AttachmentBuilder } = require('discord.js');
-const client = new Client({ intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMessages] });
 
 let estoque = {
   "Bobcat 22x Rifle": 12,
@@ -87,7 +85,7 @@ client.on('interactionCreate', async interaction => {
 
       await interaction.channel.send({ embeds: [embed1] });
       await interaction.channel.send({ embeds: [embed2] });
-      .setImage('https://: '📸 **molas Image 2026-12-04 at 08.48.37.jpeg**\nDepois clique no botão abaixo:', components: [row] });
+      .setImage('https://cdn.discordapp.com/attachments/1578063113729613844/1578396322963390524/molas_Image_2026-12-04_at_08.48.37.jpeg**\nDepois clique no botão abaixo:', components: [row] });
       await interaction.editReply({ content: '✅ painel-molas postado! Agora envia suas 3 fotos no canal.' });
     }
 
