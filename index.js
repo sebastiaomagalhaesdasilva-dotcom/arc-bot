@@ -34,6 +34,7 @@ client.on('interactionCreate', async interaction => {
         .setCustomId('select_item_loja')
         .setPlaceholder('🛒 Select the items')
         .addOptions(
+          { label: 'Canto 22x SMG - $15pac ou $0,85unit', value: 'Canto 22x SMG ', emoji: '🔫' },
           { label: 'Bobcat 22x Rifle - $15pac ou $0,85unit', value: 'Bobcat 22x Rifle', emoji: '🔫' },
           { label: 'Tempest 22x SMG - $15pac ou 0,85unit', value: 'Tempest 22x SMG', emoji: '🔫' },
           { label: 'Renegade 22x Rifle - $15pac ou 0,85unit', value: 'Renegade 22x Rifle', emoji: '🔫' },
@@ -61,6 +62,7 @@ client.on('interactionCreate', async interaction => {
         .setCustomId('select_item_precos')
         .setPlaceholder('📦 Escolha o item que quer comprar')
         .addOptions(
+          { label: 'Canto 22x SMG', value: 'Canto 22x SMG', description: '$15 - 10 em estoque', emoji: '🔫' },
           { label: 'Bobcat 22x Rifle', value: 'Bobcat 22x Rifle', description: '$15 - 10 em estoque', emoji: '🔫' },
           { label: 'Tempest 22x SMG', value: 'Tempest 22x SMG', description: '$15 - 25 em estoque', emoji: '🔫' },
           { label: 'Renegade 22x Rifle', value: 'Renegade 22x Rifle', description: '$15 - 20 em estoque', emoji: '🔫' },
