@@ -1,3 +1,5 @@
+const { Client, GatewayIntentBits, EmbedBuilder, ActionRowBuilder, StringSelectMenuBuilder, ButtonBuilder, ButtonStyle, PermissionFlagsBits, ChannelType, SlashCommandBuilder, REST, Routes, AttachmentBuilder } = require('discord.js');
+const client = new Client({ intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMessages] });
 
 let estoque = {
   "Bobcat 22x Rifle": 12,
@@ -25,10 +27,13 @@ client.on('interactionCreate', async interaction => {
       await interaction.deferReply({ ephemeral: true });
       const embed = new EmbedBuilder()
         .setTitle('🛒 ARC RAIDERS - OFFICIAL STORE')
-        .setDescription('**REAL STOCK - IMMEDIATE DELIVERY**\n\n🔫 Bobcat 22x Rifle - $15.00\n🔫 Tempest 22x SMG - $15.00\n🔫 Renegade 22x Rifle - $15.00\n🩹 Bandage 100x - $4.00\n\n**select and pay via PayPal**\n\npayment to: exp_hush@hotmail.com')
+        .setDescription('**REAL STOCK - IMMEDIATE DELIVERY**\n\n🔫AMPLIFIED WEAPONS – VARIOUS MODELS\n🔫 Canto 22x SMG - $15.00\n🔫 Dolabra 22x Shotgun - $18.00\n🔫 Bobcat 22x Rifle - $15.00\n🔫 Tempest 22x SMG - $15.00\n🔫 Renegade 22x Rifle - $15.00\n🩹 Bandage 100x - $4.00\n\n**select and pay via PayPal**\n\npayment to: exp_hush@hotmail.com')
         .setColor(0x2B2D31)
         .setImage('https://picfiles.alphacoders.com/490/thumb-1920-490458.png');
       const menu = new StringSelectMenuBuilder().setCustomId('select_loja').setPlaceholder('🛒 Select the items').addOptions(
+        { label: 'Amplified Weapons Various Moldes 22x - $20', value: 'Amplified Weapons Various Moldes 22x Weapons', emoji: '🔫' },
+        { label: 'Canto 22x SMG - $15', value: 'Canto 22x SMG', emoji: '🔫' },
+        { label: 'Dolabra 22x Shotgun - $18', value: 'Dolabra 22x Shotgun', emoji: '🔫' },
         { label: 'Bobcat 22x Rifle - $15', value: 'Bobcat 22x Rifle', emoji: '🔫' },
         { label: 'Tempest 22x SMG - $15', value: 'Tempest 22x SMG', emoji: '🔫' },
         { label: 'Renegade 22x Rifle - $15', value: 'Renegade 22x Rifle', emoji: '🔫' },
@@ -51,9 +56,12 @@ client.on('interactionCreate', async interaction => {
         .setDescription('**Bem-vindo à melhor loja!**\nEscolha seu item abaixo e abra um ticket para falar com o vendedor.')
         .setColor(0x00FF88);
       const menu = new StringSelectMenuBuilder().setCustomId('select_items').setPlaceholder('📦 Escolha o item que quer comprar').addOptions(
-        { label: 'Bobcat 22x Rifle', value: 'Bobcat 22x Rifle', description: '$15 - 12 em estoque', emoji: '🔫' },
-        { label: 'Tempest 22x SMG', value: 'Tempest 22x SMG', description: '$15 - 8 em estoque', emoji: '🔫' },
-        { label: 'Renegade 22x Rifle', value: 'Renegade 22x Rifle', description: '$15 - 5 em estoque', emoji: '🔫' },
+        { label: 'Amplified Weapons Various Moldes 22x ', value: 'Amplified Weapons Various Moldes 22x ', description: '$20pc or $4.50unit - 20 em estoque', emoji: '🔫' },
+        { label: 'Canto 22x SMG', value: 'Canto 22x SMG', description: '$15pc or $3unit - 12 em estoque', emoji: '🔫' },
+        { label: 'Dolabra 22x Shotgun', value: 'Dolabra 22x Shotgun', description: '$18pc or $4unit - 12 em estoque', emoji: '🔫' },
+        { label: 'Bobcat 22x Rifle', value: 'Bobcat 22x Rifle', description: '$15pc or $3unit - 22 em estoque', emoji: '🔫' },
+        { label: 'Tempest 22x SMG', value: 'Tempest 22x SMG', description: '$15pc or $3unit - 20 em estoque', emoji: '🔫' },
+        { label: 'Renegade 22x Rifle', value: 'Renegade 22x Rifle', description: '$15pc or $3unit - 20 em estoque', emoji: '🔫' },
         { label: 'Bandage 100x', value: 'Bandage 100x', description: '$4 - 50 em estoque', emoji: '🩹' },
       );
       const row1 = new ActionRowBuilder().addComponents(menu);
@@ -69,7 +77,7 @@ client.on('interactionCreate', async interaction => {
       await interaction.deferReply({ ephemeral: true });
       const embed1 = new EmbedBuilder()
         .setTitle('🔧 TROCA POR MOLAS - 53 BPs DISPONÍVEIS')
-        .setDescription('@everyone \n\n📦 **CADA BP = 400 MOLAS**\n📦 **EACH BP = 400 SPRINGS**\n\n✅ Armas 22x, Equipamentos, Mods, Materiais\n✅ +50 BPs no estoque REAL (fotos abaixo)\n\n👉 Traga suas molas e escolha seu BP!')
+        .setDescription('@everyone \n\n📦 **CADA BP = 400 MOLAS**\n📦 **EACH BP = 400 SPRINGS**\n\n✅ BP Armas , Equipamentos, Mods, Materiais\n✅ +50 BPs no estoque REAL (fotos abaixo)\n\n👉 Traga suas molas e escolha seu BP!')
         .setColor(0xA855F7)
         .setImage('https://picfiles.alphacoders.com/490/thumb-1920-490458.png');
 
@@ -85,7 +93,7 @@ client.on('interactionCreate', async interaction => {
 
       await interaction.channel.send({ embeds: [embed1] });
       await interaction.channel.send({ embeds: [embed2] });
-      .setImage('https://cdn.discordapp.com/attachments/1578063113729613844/1578396322963390524/molas_Image_2026-12-04_at_08.48.37.jpeg**\nDepois clique no botão abaixo:', components: [row] });
+      await interaction.channel.send({ content: '📸 ****\nDepois clique no botão abaixo:', components: [row] });
       await interaction.editReply({ content: '✅ painel-molas postado! Agora envia suas 3 fotos no canal.' });
     }
 
