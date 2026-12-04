@@ -62,10 +62,10 @@ client.on('interactionCreate', async interaction => {
         .setCustomId('select_item_precos')
         .setPlaceholder('📦 Escolha o item que quer comprar')
         .addOptions(
-          { label: 'Canto 22x SMG', value: 'Canto 22x SMG', description: '$15 - 10 em estoque', emoji: '🔫' },
-          { label: 'Bobcat 22x Rifle', value: 'Bobcat 22x Rifle', description: '$15 - 10 em estoque', emoji: '🔫' },
-          { label: 'Tempest 22x SMG', value: 'Tempest 22x SMG', description: '$15 - 25 em estoque', emoji: '🔫' },
-          { label: 'Renegade 22x Rifle', value: 'Renegade 22x Rifle', description: '$15 - 20 em estoque', emoji: '🔫' },
+          { label: 'Canto 22x SMG', value: 'Canto 22x SMG', description: '$0,85unit - 10 em estoque', emoji: '🔫' },
+          { label: 'Bobcat 22x Rifle', value: 'Bobcat 22x Rifle', description: '$0,85unit - 10 em estoque', emoji: '🔫' },
+          { label: 'Tempest 22x SMG', value: 'Tempest 22x SMG', description: '$0,85 - 25 em estoque', emoji: '🔫' },
+          { label: 'Renegade 22x Rifle', value: 'Renegade 22x Rifle', description: '$0,85 - 20 em estoque', emoji: '🔫' },
           { label: 'Bandage 100x', value: 'Bandage 100x', description: '$4 - 50 em estoque', emoji: '🩹' },
         );
 
