@@ -1,4 +1,4 @@
-const { Client, GatewayIntentBits, EmbedBuilder, ActionRowBuilder, StringSelectMenuBuilder, ButtonBuilder, ButtonStyle, PermissionFlagsBits, ChannelType, SlashCommandBuilder, REST, Routes } = require('discord.js');
+const { Client, GatewayIntentBits, EmbedBuilder, ActionRowBuilder, StringSelectMenuBuilder, ButtonBuilder, ButtonStyle, PermissionFlagsBits, ChannelType, SlashCommandBuilder, REST, Routes, AttachmentBuilder } = require('discord.js');
 const client = new Client({ intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMessages] });
 
 let estoque = {
@@ -11,75 +11,88 @@ let estoque = {
 client.once('ready', () => {
   console.log(`✅ Bot Online como ${client.user.tag}`);
   const commands = [
-    new SlashCommandBuilder().setName('painel-loja').setDescription('Posta o painel oficial da loja'),
-    new SlashCommandBuilder().setName('painel-items').setDescription('Posta o painel de itens-precos'),
+    new SlashCommandBuilder().setName('painel-loja').setDescription('Posta painel oficial da loja'),
+    new SlashCommandBuilder().setName('painel-items').setDescription('Posta painel de itens-precos'),
+    new SlashCommandBuilder().setName('painel-molas').setDescription('Posta painel troca por molas'),
   ].map(c=>c.toJSON());
   const rest = new REST({ version: '10' }).setToken(process.env.DISCORD_TOKEN);
   rest.put(Routes.applicationCommands(client.user.id), { body: commands });
-  console.log('Comandos registrados!');
+  console.log('3 comandos registrados!');
 });
 
 client.on('interactionCreate', async interaction => {
   try {
-    // PAINEL LOJA - IGUAL SUA FOTO ANTIGA
+    // 1 - PAINEL LOJA - IGUAL FOTO ANTIGA
     if (interaction.isChatInputCommand() && interaction.commandName === 'painel-loja') {
       await interaction.deferReply({ ephemeral: true });
       const embed = new EmbedBuilder()
         .setTitle('🛒 ARC RAIDERS - OFFICIAL STORE')
-        .setDescription('**REAL STOCK - IMMEDIATE DELIVERY**\n\n🔫Canto 22x SMG - $15.00\n🔫 Bobcat 22x Rifle - $15.00\n🔫 Tempest 22x SMG - $15.00\n🔫 Renegade 22x Rifle - $15.00\n🩹 Bandage 100x - $4.00\n\n**select and pay via PayPal**\n\npayment to: exp_hush@hotmail.com')
+        .setDescription('**REAL STOCK - IMMEDIATE DELIVERY**\n\n🔫 Bobcat 22x Rifle - $15.00\n🔫 Tempest 22x SMG - $15.00\n🔫 Renegade 22x Rifle - $15.00\n🩹 Bandage 100x - $4.00\n\n**select and pay via PayPal**\n\npayment to: exp_hush@hotmail.com')
         .setColor(0x2B2D31)
         .setImage('https://picfiles.alphacoders.com/490/thumb-1920-490458.png');
-
-      const menu = new StringSelectMenuBuilder()
-        .setCustomId('select_item_loja')
-        .setPlaceholder('🛒 Select the items')
-        .addOptions(
-          { label: 'Canto 22x SMG - $15pac ou $0,85unit', value: 'Canto 22x SMG ', emoji: '🔫' },
-          { label: 'Bobcat 22x Rifle - $15pac ou $0,85unit', value: 'Bobcat 22x Rifle', emoji: '🔫' },
-          { label: 'Tempest 22x SMG - $15pac ou 0,85unit', value: 'Tempest 22x SMG', emoji: '🔫' },
-          { label: 'Renegade 22x Rifle - $15pac ou 0,85unit', value: 'Renegade 22x Rifle', emoji: '🔫' },
-          { label: 'Bandage 100x - $4', value: 'Bandage 100x', emoji: '🩹' },
-        );
-
+      const menu = new StringSelectMenuBuilder().setCustomId('select_loja').setPlaceholder('🛒 Select the items').addOptions(
+        { label: 'Bobcat 22x Rifle - $15', value: 'Bobcat 22x Rifle', emoji: '🔫' },
+        { label: 'Tempest 22x SMG - $15', value: 'Tempest 22x SMG', emoji: '🔫' },
+        { label: 'Renegade 22x Rifle - $15', value: 'Renegade 22x Rifle', emoji: '🔫' },
+        { label: 'Bandage 100x - $4', value: 'Bandage 100x', emoji: '🩹' },
+      );
       const row1 = new ActionRowBuilder().addComponents(menu);
       const row2 = new ActionRowBuilder().addComponents(
         new ButtonBuilder().setCustomId('ver_estoque').setLabel('📦 Ver Itens Disponíveis').setStyle(ButtonStyle.Secondary),
         new ButtonBuilder().setCustomId('abrir_ticket_geral').setLabel('💬 Abrir Ticket').setStyle(ButtonStyle.Success)
       );
       await interaction.channel.send({ embeds: [embed], components: [row1, row2] });
-      await interaction.editReply({ content: '✅ Painel-loja postado!' });
+      await interaction.editReply({ content: '✅ painel-loja postado!' });
     }
 
-    // PAINEL ITEMS - O QUE TAVA DANDO ERRO
+    // 2 - PAINEL ITEMS - O QUE TAVA DANDO ERRO
     if (interaction.isChatInputCommand() && interaction.commandName === 'painel-items') {
       await interaction.deferReply({ ephemeral: true });
       const embed = new EmbedBuilder()
         .setTitle('🔥 ARC RAIDERS STORE - OFICIAL')
         .setDescription('**Bem-vindo à melhor loja!**\nEscolha seu item abaixo e abra um ticket para falar com o vendedor.')
         .setColor(0x00FF88);
-
-      const menu = new StringSelectMenuBuilder()
-        .setCustomId('select_item_precos')
-        .setPlaceholder('📦 Escolha o item que quer comprar')
-        .addOptions(
-          { label: 'Canto 22x SMG', value: 'Canto 22x SMG', description: '$0,85unit - 10 em estoque', emoji: '🔫' },
-          { label: 'Bobcat 22x Rifle', value: 'Bobcat 22x Rifle', description: '$0,85unit - 10 em estoque', emoji: '🔫' },
-          { label: 'Tempest 22x SMG', value: 'Tempest 22x SMG', description: '$0,85 - 25 em estoque', emoji: '🔫' },
-          { label: 'Renegade 22x Rifle', value: 'Renegade 22x Rifle', description: '$0,85 - 20 em estoque', emoji: '🔫' },
-          { label: 'Bandage 100x', value: 'Bandage 100x', description: '$4 - 50 em estoque', emoji: '🩹' },
-        );
-
+      const menu = new StringSelectMenuBuilder().setCustomId('select_items').setPlaceholder('📦 Escolha o item que quer comprar').addOptions(
+        { label: 'Bobcat 22x Rifle', value: 'Bobcat 22x Rifle', description: '$15 - 12 em estoque', emoji: '🔫' },
+        { label: 'Tempest 22x SMG', value: 'Tempest 22x SMG', description: '$15 - 8 em estoque', emoji: '🔫' },
+        { label: 'Renegade 22x Rifle', value: 'Renegade 22x Rifle', description: '$15 - 5 em estoque', emoji: '🔫' },
+        { label: 'Bandage 100x', value: 'Bandage 100x', description: '$4 - 50 em estoque', emoji: '🩹' },
+      );
       const row1 = new ActionRowBuilder().addComponents(menu);
       const row2 = new ActionRowBuilder().addComponents(
         new ButtonBuilder().setCustomId('comprar_vendedor').setLabel('🛒 Comprar - Falar com Vendedor').setStyle(ButtonStyle.Success)
       );
-
       await interaction.channel.send({ embeds: [embed], components: [row1, row2] });
-      await interaction.editReply({ content: '✅ Painel-items postado!' });
+      await interaction.editReply({ content: '✅ painel-items postado! Agora tem o menu + botão de vendedor!' });
     }
 
-    // SELECIONAR ITEM (AMBOS OS MENUS)
-    if (interaction.isStringSelectMenu() && (interaction.customId === 'select_item_loja' || interaction.customId === 'select_item_precos')) {
+    // 3 - PAINEL MOLAS - NOVO COM SUAS BPS
+    if (interaction.isChatInputCommand() && interaction.commandName === 'painel-molas') {
+      await interaction.deferReply({ ephemeral: true });
+      const embed1 = new EmbedBuilder()
+        .setTitle('🔧 TROCA POR MOLAS - 53 BPs DISPONÍVEIS')
+        .setDescription('@everyone \n\n📦 **CADA BP = 400 MOLAS**\n📦 **EACH BP = 400 SPRINGS**\n\n✅ Armas 22x, Equipamentos, Mods, Materiais\n✅ +50 BPs no estoque REAL (fotos abaixo)\n\n👉 Traga suas molas e escolha seu BP!')
+        .setColor(0xA855F7)
+        .setImage('https://picfiles.alphacoders.com/490/thumb-1920-490458.png');
+
+      const embed2 = new EmbedBuilder()
+        .setTitle('📋 LISTA COMPLETA - 53 BPs')
+        .setDescription('**🔫 ARMAS (14)**\nBobcat, Tempest, Renegade, Anvil, Venator, Rattler...\n\n**🔧 GEAR (12)**\nShield, Revive, Adrenaline, Smoke, Bandage, Tool Kit...\n\n**📦 MATERIAIS (15)**\nGun Parts, Mechanical, Chemical, Battery, Fuel Cell...\n\n**💊 MODS (12)**\nSuppressor, Mag, Scope, Stock, Grip...\n\n**TOTAL = 53 BPs**')
+        .setColor(0x2B2D31);
+
+      const row = new ActionRowBuilder().addComponents(
+        new ButtonBuilder().setCustomId('abrir_ticket_molas').setLabel('🔧 Trocar por Molas - 400 cada').setStyle(ButtonStyle.Success),
+        new ButtonBuilder().setCustomId('ver_bps').setLabel('📋 Ver Lista').setStyle(ButtonStyle.Secondary)
+      );
+
+      await interaction.channel.send({ embeds: [embed1] });
+      await interaction.channel.send({ embeds: [embed2] });
+      await interaction.channel.send({ content: '📸 **Depois desse embed, poste manualmente suas 3 fotos do estoque!**\nDepois clique no botão abaixo:', components: [row] });
+      await interaction.editReply({ content: '✅ painel-molas postado! Agora envia suas 3 fotos no canal.' });
+    }
+
+    // SELECIONAR ITEM - CRIA TICKET
+    if (interaction.isStringSelectMenu()) {
       await interaction.deferReply({ ephemeral: true });
       const item = interaction.values[0];
       const channel = await interaction.guild.channels.create({
@@ -91,33 +104,30 @@ client.on('interactionCreate', async interaction => {
         ]
       });
       await interaction.editReply({ content: `✅ Ticket criado: ${channel}` });
-      await channel.send(`<@${interaction.user.id}> Você selecionou **${item}**\n💰 Pague via PayPal: **exp_hush@hotmail.com**\nUm vendedor já vem te atender! Fale o que quer comprar.`);
+      await channel.send(`<@${interaction.user.id}> Você selecionou **${item}**\n💰 PayPal: **exp_hush@hotmail.com**\nOu se for troca: **400 molas** por BP\nVendedor já vem te atender!`);
     }
 
-    // BOTÕES
     if (interaction.isButton()) {
-      if (interaction.customId === 'ver_estoque') {
-        let desc = Object.entries(estoque).map(([i, q]) => `${q>0?'🟢':'🔴'} **${i}**: ${q>0?q+' disponíveis':'ESGOTADO'}`).join('\n');
-        await interaction.reply({ embeds: [new EmbedBuilder().setTitle('📦 Itens Disponíveis').setDescription(desc).setColor(0x5865F2)], ephemeral: true });
+      if (interaction.customId === 'ver_estoque' || interaction.customId === 'ver_bps') {
+        let desc = Object.entries(estoque).map(([i,q])=>`${q>0?'🟢':'🔴'} **${i}**: ${q}`).join('\n');
+        await interaction.reply({ embeds: [new EmbedBuilder().setTitle('📦 Itens Disponíveis').setDescription(desc + '\n\n**MOLAS: 53 BPs = 400 molas cada**').setColor(0x5865F2)], ephemeral: true });
       }
-      if (interaction.customId === 'abrir_ticket_geral' || interaction.customId === 'comprar_vendedor') {
+      if (interaction.customId === 'abrir_ticket_geral' || interaction.customId === 'comprar_vendedor' || interaction.customId === 'abrir_ticket_molas') {
         await interaction.deferReply({ ephemeral: true });
+        const isMolas = interaction.customId === 'abrir_ticket_molas';
         const channel = await interaction.guild.channels.create({
-          name: `ticket-${interaction.user.username}`,
+          name: `${isMolas?'molas':'ticket'}-${interaction.user.username}`,
           type: ChannelType.GuildText,
           permissionOverwrites: [
             { id: interaction.guild.id, deny: [PermissionFlagsBits.ViewChannel] },
-            { id: interaction.user.id, allow: [PermissionFlagsBits.ViewChannel, PermissionFlagsBits.SendMessages, PermissionFlagsBits.ReadMessageHistory] },
+            { id: interaction.user.id, allow: [PermissionFlagsBits.ViewChannel, PermissionFlagsBits.SendMessages] },
           ]
         });
-        await interaction.editReply({ content: `✅ Ticket criado: ${channel} - Agora pode falar com o vendedor!` });
-        await channel.send(`<@${interaction.user.id}> Ticket aberto! O que você quer comprar?`);
+        await interaction.editReply({ content: `✅ Ticket criado: ${channel}` });
+        await channel.send(isMolas ? `<@${interaction.user.id}> 🔧 Troca por molas! Cada BP = 400 MOLAS - Tenho 53 BPs, qual quer?` : `<@${interaction.user.id}> Olá! O que quer comprar?`);
       }
     }
-  } catch (e) {
-    console.error(e);
-    if(!interaction.replied) await interaction.reply({ content: '❌ Erro: Verifique se o bot tem permissão de Gerenciar Canais!', ephemeral: true }).catch(()=>{});
-  }
+  } catch (e) { console.error(e); }
 });
 
 client.login(process.env.DISCORD_TOKEN);
